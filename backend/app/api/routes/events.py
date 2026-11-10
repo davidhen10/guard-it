@@ -1,0 +1,46 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models.device import Device
+from app.models.event import SecurityEvent
+from app.schemas.event import (
+    SecurityEventCreate,
+    SecurityEventResponse
+)
+
+router = APIRouter(
+    prefix="/api/events",
+    tags=["Security Events"]
+)
+
+
+@router.post("/", response_model=SecurityEventResponse, status_code=201)
+def create_event(
+    event_data: SecurityEventCreate,
+    db: Session = Depends(get_db)
+):
+    device = db.get(Device, event_data.device_id)
+
+    if not device:
+        raise HTTPException(
+            status_code=404,
+            detail="Device not found"
+        )
+
+    event = SecurityEvent(**event_data.model_dump())
+
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+
+    return event
+
+
+@router.get("/", response_model=list[SecurityEventResponse])
+def get_events(db: Session = Depends(get_db)):
+    return (
+        db.query(SecurityEvent)
+        .order_by(SecurityEvent.occurred_at.desc())
+        .all()
+    )
