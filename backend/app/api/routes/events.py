@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.device import Device
 from app.models.event import SecurityEvent
+from app.services.detection import detect_repeated_failed_logins
 from app.schemas.event import (
     SecurityEventCreate,
     SecurityEventResponse
@@ -33,6 +34,12 @@ def create_event(
     db.add(event)
     db.commit()
     db.refresh(event)
+
+    if event.event_id == 4625:
+        detect_repeated_failed_logins(
+            db=db,
+            device_id=event.device_id
+        )
 
     return event
 
