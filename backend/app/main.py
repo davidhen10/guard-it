@@ -4,6 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import devices
 from app.api.routes import events
 from app.api.routes import alerts
+from app.api.routes import audit_logs
+
 
 app = FastAPI(
     title="Guard IT",
@@ -22,6 +24,8 @@ app.add_middleware(
 app.include_router(devices.router)
 app.include_router(events.router)
 app.include_router(alerts.router)
+app.include_router(audit_logs.router)
+
 
 
 @app.get("/")

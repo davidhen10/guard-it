@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.alert import Alert
 from app.schemas.alerts import AlertResponse, AlertStatusUpdate
+from app.models.audit_log import AuditLog
 
 router = APIRouter(
     prefix="/api/alerts",
@@ -37,6 +38,7 @@ def get_alert(
     return alert
 
 
+
 @router.patch("/{alert_id}/status", response_model=AlertResponse)
 def update_alert_status(
     alert_id: int,
@@ -51,10 +53,29 @@ def update_alert_status(
             detail="Alert not found"
         )
 
-    alert.status = status_data.status
+    old_status = alert.status
+    new_status = status_data.status
 
+    if old_status == new_status:
+        return alert
+
+    alert.status = new_status
+
+    audit_entry = AuditLog(
+        actor="system",
+        action="alert_status_changed",
+        resource_type="alert",
+        resource_id=alert.id,
+        details=(
+            f"Alert status changed from "
+            f"{old_status} to {new_status}"
+        )
+    )
+
+    db.add(audit_entry)
     db.commit()
     db.refresh(alert)
 
     return alert
+
 
