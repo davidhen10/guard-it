@@ -9,6 +9,8 @@ from app.schemas.event import (
     SecurityEventCreate,
     SecurityEventResponse
 )
+from app.api.deps import get_current_user
+from app.models.user import User
 
 router = APIRouter(
     prefix="/api/events",
@@ -19,7 +21,8 @@ router = APIRouter(
 @router.post("/", response_model=SecurityEventResponse, status_code=201)
 def create_event(
     event_data: SecurityEventCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     device = db.get(Device, event_data.device_id)
 
@@ -45,7 +48,10 @@ def create_event(
 
 
 @router.get("/", response_model=list[SecurityEventResponse])
-def get_events(db: Session = Depends(get_db)):
+def get_events(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     return (
         db.query(SecurityEvent)
         .order_by(SecurityEvent.occurred_at.desc())

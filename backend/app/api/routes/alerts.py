@@ -6,6 +6,8 @@ from app.database import get_db
 from app.models.alert import Alert
 from app.schemas.alerts import AlertResponse, AlertStatusUpdate
 from app.models.audit_log import AuditLog
+from app.api.deps import get_current_user
+from app.models.user import User
 
 router = APIRouter(
     prefix="/api/alerts",
@@ -14,7 +16,11 @@ router = APIRouter(
 
 
 @router.get("/", response_model=list[AlertResponse])
-def get_alerts(db: Session = Depends(get_db)):
+def get_alerts(
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+
+):
     return (
         db.query(Alert)
         .order_by(Alert.created_at.desc())
@@ -25,7 +31,8 @@ def get_alerts(db: Session = Depends(get_db)):
 @router.get("/{alert_id}", response_model=AlertResponse)
 def get_alert(
     alert_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     alert = db.get(Alert, alert_id)
 
@@ -43,7 +50,8 @@ def get_alert(
 def update_alert_status(
     alert_id: int,
     status_data: AlertStatusUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     alert = db.get(Alert, alert_id)
 
