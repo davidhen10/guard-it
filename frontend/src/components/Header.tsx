@@ -1,6 +1,10 @@
-import { Bell, Search, UserCircle } from "lucide-react";
+import { Bell, Search, UserCircle, LogOut } from "lucide-react";
 
-export default function Header() {
+interface HeaderProps {
+  onLogout: () => void;
+}
+
+export default function Header({ onLogout }: HeaderProps) {
   return (
     <header className="h-20 border-b border-slate-800 bg-[#0b1120] flex items-center justify-between px-8">
       <div>
@@ -24,6 +28,13 @@ export default function Header() {
         <div className="flex items-center gap-2 text-slate-300">
           <UserCircle size={25} />
           <span className="text-sm">Administrator</span>
+          <button
+            onClick={onLogout}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+          >
+            <LogOut size={18} />
+            Logout
+          </button>
         </div>
       </div>
     </header>
