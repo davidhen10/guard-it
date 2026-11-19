@@ -7,6 +7,8 @@ from app.api.routes import alerts
 from app.api.routes import audit_logs
 from app.api.routes import auth
 from app.api.routes import admin
+from app.api.routes import metrics
+from app.api.routes import monitor
 
 app = FastAPI(
     title="Guard IT",
@@ -30,6 +32,8 @@ app.include_router(alerts.router)
 app.include_router(audit_logs.router)
 app.include_router(auth.router)
 app.include_router(admin.router)
+app.include_router(metrics.router)
+app.include_router(monitor.router)
 
 
 @app.get("/")

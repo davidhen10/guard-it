@@ -1,0 +1,6 @@
+API_BASE_URL = "http://127.0.0.1:8000/api"
+
+AGENT_API_KEY = "IonnShYo-hHM9NenSS7QL7DeVBjKhkB0bjtDq7pWFmw"
+
+HEARTBEAT_INTERVAL = 60
+DEVICE_STATUS = "online"

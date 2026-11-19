@@ -69,16 +69,32 @@ export default function Dashboard() {
       && alert.status !== "resolved"
   ).length;
 
-  const eventData = events
-    .slice(0, 50)
-    .reverse()
-    .map((event) => ({
-      time: new Date(event.occurred_at).toLocaleTimeString([], {
+
+  const now = new Date();
+
+  const eventData = Array.from({ length: 24 }, (_, index) => {
+    const hourStart = new Date(now);
+    hourStart.setMinutes(0, 0, 0);
+    hourStart.setHours(hourStart.getHours() - (23 - index));
+
+    const hourEnd = new Date(hourStart);
+    hourEnd.setHours(hourEnd.getHours() + 1);
+
+    const count = events.filter((event) => {
+      const eventTime = new Date(event.occurred_at);
+
+      return eventTime >= hourStart && eventTime < hourEnd;
+    }).length;
+
+    return {
+      time: hourStart.toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
       }),
-      events: 1,
-    }));
+      events: count,
+    };
+  });
+
 
   return (
     <div className="p-8 space-y-8">
