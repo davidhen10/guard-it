@@ -1,20 +1,43 @@
+
 import { useEffect, useState } from "react";
-import { Monitor, RefreshCw } from "lucide-react";
+import { RefreshCw, Monitor } from "lucide-react";
 import api from "../services/api";
-import type { Device } from "../services/dashboard";
+import type { Device, DeviceMetric } from "../services/dashboard";
+import { getDeviceMetrics } from "../services/dashboard";
 
 export default function Devices() {
   const [devices, setDevices] = useState<Device[]>([]);
+  const [metrics, setMetrics] = useState<Record<number, DeviceMetric | null>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   async function loadDevices() {
     try {
       setError("");
+
       const response = await api.get<Device[]>("/devices/");
-      setDevices(response.data);
+      const deviceData = response.data;
+
+      setDevices(deviceData);
+
+      const metricResults = await Promise.all(
+        deviceData.map(async (device) => {
+          try {
+            const deviceMetrics = await getDeviceMetrics(device.id);
+
+            return [
+              device.id,
+              deviceMetrics.length > 0 ? deviceMetrics[0] : null,
+            ] as const;
+          } catch {
+            return [device.id, null] as const;
+          }
+        })
+      );
+
+      setMetrics(Object.fromEntries(metricResults));
     } catch {
-      setError("Unable to load registered devices.");
+      setError("Unable to load devices.");
     } finally {
       setLoading(false);
     }
@@ -24,13 +47,52 @@ export default function Devices() {
     loadDevices();
   }, []);
 
+  function getStatusStyle(status: string) {
+    return status.toLowerCase() === "online"
+      ? "bg-emerald-500/10 text-emerald-400"
+      : "bg-red-500/10 text-red-400";
+  }
+
+  function MetricBar({
+    label,
+    value,
+  }: {
+    label: string;
+    value: number | undefined;
+  }) {
+    if (value === undefined) {
+      return (
+        <div>
+          <p className="text-xs text-slate-500">{label}</p>
+          <p className="text-sm text-slate-400 mt-1">No data</p>
+        </div>
+      );
+    }
+
+    return (
+      <div>
+        <div className="flex justify-between text-xs mb-2">
+          <span className="text-slate-400">{label}</span>
+          <span className="text-white">{value.toFixed(1)}%</span>
+        </div>
+
+        <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-blue-500 rounded-full"
+            style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="p-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">Devices</h1>
           <p className="text-slate-400 mt-1">
-            Manage and monitor registered endpoints.
+            Monitor connected Windows endpoints and system health.
           </p>
         </div>
 
@@ -43,69 +105,71 @@ export default function Devices() {
         </button>
       </div>
 
-      <div className="bg-[#101a2b] border border-slate-800 rounded-xl overflow-hidden">
-        {loading ? (
-          <p className="p-6 text-slate-400">Loading devices...</p>
-        ) : error ? (
-          <p className="p-6 text-red-400">{error}</p>
-        ) : devices.length === 0 ? (
-          <div className="p-10 text-center">
-            <Monitor className="mx-auto text-slate-500 mb-3" size={32} />
-            <p className="text-white font-medium">No devices registered</p>
-            <p className="text-sm text-slate-500 mt-1">
-              Registered endpoints will appear here.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-[#0b1120] text-slate-400">
-                <tr>
-                  <th className="px-6 py-4">Device</th>
-                  <th className="px-6 py-4">Operating System</th>
-                  <th className="px-6 py-4">IP Address</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4">Last Seen</th>
-                </tr>
-              </thead>
+      {error && (
+        <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg p-4">
+          {error}
+        </div>
+      )}
 
-              <tbody>
-                {devices.map((device) => (
-                  <tr
-                    key={device.id}
-                    className="border-t border-slate-800 text-slate-300"
-                  >
-                    <td className="px-6 py-4 font-medium text-white">
+      {loading ? (
+        <p className="text-slate-400">Loading devices...</p>
+      ) : devices.length === 0 ? (
+        <div className="bg-[#101a2b] border border-slate-800 rounded-xl p-10 text-center">
+          <Monitor className="mx-auto text-slate-500 mb-3" size={32} />
+          <p className="text-white font-medium">No devices registered</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          {devices.map((device) => {
+            const metric = metrics[device.id];
+
+            return (
+              <div
+                key={device.id}
+                className="bg-[#101a2b] border border-slate-800 rounded-xl p-6 space-y-5"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">
                       {device.hostname}
-                    </td>
-                    <td className="px-6 py-4">
+                    </h2>
+                    <p className="text-sm text-slate-400 mt-1">
                       {device.operating_system}
-                    </td>
-                    <td className="px-6 py-4">
-                      {device.ip_address || "—"}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span
-                        className={`px-2 py-1 rounded-full text-xs ${device.status.toLowerCase() === "online"
-                            ? "bg-emerald-500/10 text-emerald-400"
-                            : "bg-slate-500/10 text-slate-400"
-                          }`}
-                      >
-                        {device.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      {device.last_seen
-                        ? new Date(device.last_seen).toLocaleString()
-                        : "Never"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                    </p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {device.ip_address || "No IP address"} · Device #{device.id}
+                    </p>
+                  </div>
+
+                  <span className={`px-3 py-1 rounded-full text-xs ${getStatusStyle(device.status)}`}>
+                    {device.status}
+                  </span>
+                </div>
+
+                <div className="border-t border-slate-800 pt-5 space-y-4">
+                  <MetricBar label="CPU Usage" value={metric?.cpu_usage} />
+                  <MetricBar label="Memory Usage" value={metric?.memory_usage} />
+                  <MetricBar label="Disk Usage" value={metric?.disk_usage} />
+                </div>
+
+                <p className="text-xs text-slate-500">
+                  Last heartbeat:{" "}
+                  {device.last_seen
+                    ? new Date(device.last_seen).toLocaleString()
+                    : "Never"}
+                </p>
+
+                <p className="text-xs text-slate-500">
+                  Metrics recorded:{" "}
+                  {metric?.recorded_at
+                    ? new Date(metric.recorded_at).toLocaleString()
+                    : "No metrics available"}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

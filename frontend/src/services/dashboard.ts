@@ -32,6 +32,15 @@ export interface SecurityEvent {
   occurred_at: string;
 }
 
+export interface DeviceMetric {
+  id: number;
+  device_id: number;
+  cpu_usage: number;
+  memory_usage: number;
+  disk_usage: number;
+  recorded_at: string;
+}
+
 export async function getDevices() {
   const response = await api.get<Device[]>("/devices/");
   return response.data;
@@ -44,5 +53,13 @@ export async function getAlerts() {
 
 export async function getEvents() {
   const response = await api.get<SecurityEvent[]>("/events/");
+  return response.data;
+}
+
+export async function getDeviceMetrics(deviceId: number) {
+  const response = await api.get<DeviceMetric[]>(
+    `/metrics/${deviceId}`
+  );
+
   return response.data;
 }
