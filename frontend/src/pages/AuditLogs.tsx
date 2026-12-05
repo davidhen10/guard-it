@@ -35,27 +35,27 @@ export default function AuditLogs() {
   }, []);
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="page-shell space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">
             Audit Logs
           </h1>
           <p className="text-slate-400 mt-1">
-            Track administrative actions and changes across Sentinel IT.
+            Track administrative actions and changes across Guard IT.
           </p>
         </div>
 
         <button
           onClick={loadLogs}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-[#fff]"
         >
           <RefreshCw size={16} />
           Refresh
         </button>
       </div>
 
-      <div className="bg-[#101a2b] border border-slate-800 rounded-xl overflow-hidden">
+      <div className="glass-panel rounded-2xl overflow-hidden">
         {loading ? (
           <p className="p-6 text-slate-400">Loading audit logs...</p>
         ) : error ? (
@@ -71,7 +71,7 @@ export default function AuditLogs() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#0b1120] text-slate-400">
+              <thead className="bg-[#e1e6ec] text-slate-400">
                 <tr>
                   <th className="px-6 py-4">Actor</th>
                   <th className="px-6 py-4">Action</th>

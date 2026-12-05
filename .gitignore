@@ -1,10 +1,50 @@
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
 *.env
+!.env.example
 
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
 .venv/
 venv/
+ENV/
 
+# Frontend dependencies and builds
+node_modules/
+dist/
+dist-ssr/
+coverage/
+
+# Logs
+*.log
+logs/
+
+# Local databases and data
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE and editor files
 .vscode/
 .idea/
+*.suo
+*.user
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp

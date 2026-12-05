@@ -1,17 +1,140 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Albert+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap");
 
-* {
-  box-sizing: border-box;
+/*
+  Guard IT: harbour-watch palette.
+  Chart paper, cobalt signal, one orange lamp for things that need attention.
+  The existing pages use Tailwind's slate/white/teal utilities, so the theme
+  below remaps those names to the new palette. "white" is now ink: it is the
+  strongest text colour on a light page. Anything that must be literally white
+  (text on cobalt) uses text-[#fff].
+*/
+@theme {
+  --color-white: #0d1226;
+
+  --color-slate-300: #2f374b;
+  --color-slate-400: #475068;
+  --color-slate-500: #646d83;
+  --color-slate-600: #8891a3;
+  --color-slate-700: #bcc3cf;
+  --color-slate-800: #d4d9e1;
+
+  --color-teal-200: #4f5cf0;
+  --color-teal-300: #2433e0;
+  --color-teal-400: #2433e0;
+
+  --color-blue-300: #1b27b8;
+  --color-blue-400: #2433e0;
+  --color-blue-500: #2433e0;
+  --color-blue-600: #1b27b8;
+  --color-violet-300: #5a3fc4;
+  --color-violet-400: #5a3fc4;
+  --color-red-300: #b52a0a;
+  --color-red-400: #c42f0c;
+  --color-red-500: #e4401a;
+  --color-orange-400: #b25a00;
+  --color-orange-500: #e07a00;
+  --color-yellow-400: #876200;
+  --color-yellow-500: #d9a400;
+  --color-emerald-400: #0b7a55;
+  --color-emerald-500: #0e9f6e;
+
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+
+  --font-sans: "Albert Sans", sans-serif;
 }
+
+:root {
+  --paper: #e9edf0;
+  --panel: #f8fafb;
+  --ink: #0d1226;
+  --cobalt: #2433e0;
+  --lamp: #ff5a1f;
+  --rule: rgba(13, 18, 38, 0.14);
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); }
 
 body {
   margin: 0;
   min-width: 320px;
-  background: #0b1120;
-  color: #e2e8f0;
-  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  font-family: "Albert Sans", sans-serif;
+  background-color: var(--paper);
+  /* chart paper: fine 24px grid with a heavier line every 120px */
+  background-image:
+    linear-gradient(rgba(36, 51, 224, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 51, 224, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(36, 51, 224, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 51, 224, 0.035) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
 }
 
-button {
-  cursor: pointer;
+h1, h2, h3 {
+  font-family: "Anybody", sans-serif;
+  font-stretch: 118%;
+  letter-spacing: -0.01em;
+}
+
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+::selection { background: var(--cobalt); color: #fff; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 999px; background: #b4bccb; }
+
+@keyframes lamp {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(255, 90, 31, 0); }
+}
+
+/* the one orchestrated moment: the wordmark is unmasked on the sign-in page */
+@keyframes unmask {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.page-shell {
+  min-height: calc(100vh - 72px);
+  padding: 32px;
+}
+
+.glass-panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  box-shadow: 0 1px 0 rgba(13, 18, 38, 0.04);
+  translate: none !important; /* pages ask for hover lift; panels stay put */
+}
+
+.mono { font-family: "Spline Sans Mono", monospace; }
+
+.status-pulse { animation: lamp 2.4s ease-out infinite; }
+
+.wordmark-reveal { animation: unmask 0.9s cubic-bezier(0.7, 0, 0.2, 1) both; }
+
+table { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1024px) { .page-shell { padding: 24px; } }
+@media (max-width: 640px) { .page-shell { padding: 20px 16px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

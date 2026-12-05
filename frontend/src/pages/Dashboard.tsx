@@ -4,6 +4,8 @@ import {
   ShieldAlert,
   Activity,
   CheckCircle,
+  ArrowUpRight,
+  Clock3,
 } from "lucide-react";
 import {
   AreaChart,
@@ -97,14 +99,26 @@ export default function Dashboard() {
 
 
   return (
-    <div className="p-8 space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-white">
-          Security Overview
-        </h1>
-        <p className="text-slate-400 mt-1">
-          Monitor your IT infrastructure and security activity.
-        </p>
+    <div className="page-shell space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4" style={{ animation: "rise-in 0.45s both" }}>
+        <div>
+          <div className="mb-2 flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-teal-300 status-pulse" />
+            <span className="mono text-[10px] font-medium text-teal-300">
+              Live environment
+            </span>
+          </div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">
+            Security Overview
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-500">
+            Monitor infrastructure posture and active threats.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2 text-xs text-slate-400">
+          <Clock3 size={14} className="text-slate-500" />
+          Updated just now
+        </div>
       </div>
 
       {error && (
@@ -123,7 +137,7 @@ export default function Dashboard() {
               value={devices.length}
               description={`${onlineDevices} currently online`}
               icon={Monitor}
-              iconColor="bg-blue-500/10 text-blue-400"
+              iconColor="border border-blue-400/10 bg-blue-400/[0.08] text-blue-300"
             />
 
             <StatCard
@@ -131,7 +145,7 @@ export default function Dashboard() {
               value={openAlerts}
               description="Alerts requiring attention"
               icon={ShieldAlert}
-              iconColor="bg-red-500/10 text-red-400"
+              iconColor="border border-red-400/10 bg-red-400/[0.08] text-red-300"
             />
 
             <StatCard
@@ -139,7 +153,7 @@ export default function Dashboard() {
               value={events.length}
               description="Recorded security events"
               icon={Activity}
-              iconColor="bg-purple-500/10 text-purple-400"
+              iconColor="border border-violet-400/10 bg-violet-400/[0.08] text-violet-300"
             />
 
             <StatCard
@@ -147,14 +161,20 @@ export default function Dashboard() {
               value={criticalAlerts}
               description="Unresolved critical alerts"
               icon={CheckCircle}
-              iconColor="bg-emerald-500/10 text-emerald-400"
+              iconColor="border border-teal-400/10 bg-teal-400/[0.08] text-teal-300"
             />
           </div>
 
-          <div className="bg-[#101a2b] border border-slate-800 rounded-xl p-6">
-            <h2 className="text-lg font-semibold text-white mb-6">
-              Recent Security Activity
-            </h2>
+          <div className="glass-panel rounded-2xl p-5 sm:p-6">
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-bold text-white">Security activity</h2>
+                <p className="mt-1 text-xs text-slate-500">Event volume over the last 24 hours</p>
+              </div>
+              <button className="flex items-center gap-1 text-xs font-semibold text-teal-300 transition hover:text-teal-200">
+                Details <ArrowUpRight size={14} />
+              </button>
+            </div>
 
             {eventData.length === 0 ? (
               <p className="text-slate-500 text-sm">
@@ -172,19 +192,19 @@ export default function Dashboard() {
                         x2="0"
                         y2="1"
                       >
-                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#2433e0" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#2433e0" stopOpacity={0} />
                       </linearGradient>
                     </defs>
 
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="time" stroke="#64748b" />
-                    <YAxis stroke="#64748b" allowDecimals={false} />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#c9d0da" />
+                    <XAxis dataKey="time" stroke="#646d83" />
+                    <YAxis stroke="#646d83" allowDecimals={false} />
+                    <Tooltip contentStyle={{ background: "#f8fafb", border: "1px solid rgba(13,18,38,.2)", borderRadius: 6 }} />
                     <Area
                       type="monotone"
                       dataKey="events"
-                      stroke="#3b82f6"
+                      stroke="#2433e0"
                       fill="url(#eventGradient)"
                     />
                   </AreaChart>

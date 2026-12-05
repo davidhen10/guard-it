@@ -1,28 +1,27 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api",
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api",
+  headers: { "Content-Type": "application/json" },
 });
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("access_token");
-
-  console.log("API REQUEST:", config.url);
-  console.log("TOKEN FOUND:", !!token);
-
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-
-  console.log(
-    "AUTH HEADER SET:",
-    !!config.headers.Authorization
-  );
-
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && !error.config?.url?.includes("/auth/login")) {
+      localStorage.removeItem("access_token");
+      window.dispatchEvent(new Event("guard:auth-expired"));
+    }
+    return Promise.reject(error);
+  },
+);
 
 export default api;

@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_admin
 from app.models.user import User
 from app.database import get_db
-from app.models.user import User
 from app.schemas.auth import UserResponse, UserAdminUpdate
 from app.models.audit_log import AuditLog
 
@@ -20,7 +19,7 @@ def admin_dashboard(
     current_user: User = Depends(require_admin)
 ):
     return {
-        "message": "Welcome to the Sentinel IT admin dashboard",
+        "message": "Welcome to the Guard IT admin dashboard",
         "user": current_user.email,
         "role": current_user.role
     }

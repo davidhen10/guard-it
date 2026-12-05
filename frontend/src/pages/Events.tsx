@@ -39,7 +39,7 @@ export default function Events() {
   }
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="page-shell space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">
@@ -52,14 +52,14 @@ export default function Events() {
 
         <button
           onClick={loadEvents}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white"
+          className="flex items-center gap-2 rounded-xl border border-teal-300/20 bg-teal-300/[0.08] px-4 py-2.5 text-sm font-semibold text-teal-300 transition hover:bg-teal-300/[0.14]"
         >
           <RefreshCw size={16} />
           Refresh
         </button>
       </div>
 
-      <div className="bg-[#101a2b] border border-slate-800 rounded-xl overflow-hidden">
+      <div className="glass-panel rounded-2xl overflow-hidden">
         {loading ? (
           <p className="p-6 text-slate-400">Loading events...</p>
         ) : error ? (
@@ -75,7 +75,7 @@ export default function Events() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#0b1120] text-slate-400">
+              <thead className="bg-[#e1e6ec] text-slate-400">
                 <tr>
                   <th className="px-6 py-4">Event ID</th>
                   <th className="px-6 py-4">Device ID</th>

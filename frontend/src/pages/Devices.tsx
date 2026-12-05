@@ -87,7 +87,7 @@ export default function Devices() {
   }
 
   return (
-    <div className="p-8 space-y-6">
+    <div className="page-shell space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">Devices</h1>
@@ -98,7 +98,7 @@ export default function Devices() {
 
         <button
           onClick={loadDevices}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white"
+          className="flex items-center gap-2 rounded-xl border border-teal-300/20 bg-teal-300/[0.08] px-4 py-2.5 text-sm font-semibold text-teal-300 transition hover:bg-teal-300/[0.14]"
         >
           <RefreshCw size={16} />
           Refresh
@@ -114,7 +114,7 @@ export default function Devices() {
       {loading ? (
         <p className="text-slate-400">Loading devices...</p>
       ) : devices.length === 0 ? (
-        <div className="bg-[#101a2b] border border-slate-800 rounded-xl p-10 text-center">
+        <div className="glass-panel rounded-2xl p-10 text-center">
           <Monitor className="mx-auto text-slate-500 mb-3" size={32} />
           <p className="text-white font-medium">No devices registered</p>
         </div>
@@ -126,7 +126,7 @@ export default function Devices() {
             return (
               <div
                 key={device.id}
-                className="bg-[#101a2b] border border-slate-800 rounded-xl p-6 space-y-5"
+                className="glass-panel group rounded-2xl p-6 space-y-5 transition duration-300 hover:-translate-y-1 hover:border-slate-600/40"
               >
                 <div className="flex justify-between items-start">
                   <div>
