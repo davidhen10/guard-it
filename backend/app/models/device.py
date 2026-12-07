@@ -12,6 +12,13 @@ class Device(Base):
     nullable=False
   )
 
+  agent_key_hash: Mapped[str | None] = mapped_column(
+    String(64),
+    nullable=True,
+    unique=True,
+    index=True,
+  )
+
   operating_system: Mapped[str] = mapped_column(
     String(100),
     nullable=False

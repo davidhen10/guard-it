@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.deps import require_admin
 from app.database import get_db
+from app.models.audit_log import AuditLog
 from app.models.user import User
 from app.schemas.auth import (
     UserCreate,
@@ -24,7 +26,8 @@ router = APIRouter(
 @router.post("/register", response_model=UserResponse, status_code=201)
 def register_user(
     user_data: UserCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
 ):
     existing_user = db.query(User).filter(
         User.email == user_data.email
@@ -44,6 +47,16 @@ def register_user(
     )
 
     db.add(user)
+    db.flush()
+    db.add(
+        AuditLog(
+            actor=current_user.email,
+            action="user_created",
+            resource_type="user",
+            resource_id=user.id,
+            details="Analyst account created",
+        )
+    )
     db.commit()
     db.refresh(user)
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 
@@ -20,34 +20,23 @@ router = APIRouter(
 def register_device(
     device_data: DeviceCreate,
     db: Session = Depends(get_db),
-    agent_authenticated: bool = Depends(verify_agent_key)
+    agent_device: Device = Depends(verify_agent_key),
 ):
-    device = (
-        db.query(Device)
-        .filter(Device.hostname == device_data.hostname)
-        .first()
-    )
-
-    if device:
-        device.operating_system = device_data.operating_system
-        device.ip_address = device_data.ip_address
-        device.status = "online"
-        device.last_seen = datetime.now(timezone.utc)
-    else:
-        device = Device(
-            hostname=device_data.hostname,
-            operating_system=device_data.operating_system,
-            ip_address=device_data.ip_address,
-            status="online",
-            last_seen=datetime.now(timezone.utc)
+    if agent_device.hostname.casefold() != device_data.hostname.casefold():
+        raise HTTPException(
+            status_code=403,
+            detail="Device credentials do not match this hostname",
         )
 
-        db.add(device)
+    agent_device.operating_system = device_data.operating_system
+    agent_device.ip_address = device_data.ip_address or "Unknown"
+    agent_device.status = "online"
+    agent_device.last_seen = datetime.now(timezone.utc)
 
     db.commit()
-    db.refresh(device)
+    db.refresh(agent_device)
 
-    return device
+    return agent_device
 
 
 

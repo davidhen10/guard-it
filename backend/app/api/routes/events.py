@@ -48,8 +48,14 @@ def create_event(
 def create_agent_event(
     event_data: SecurityEventCreate,
     db: Session = Depends(get_db),
-    _: bool = Depends(verify_agent_key),
+    agent_device: Device = Depends(verify_agent_key),
 ):
+    if event_data.device_id != agent_device.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Device credentials cannot submit events for another device",
+        )
+
     return save_event(event_data, db)
 
 

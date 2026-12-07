@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 
@@ -14,5 +15,16 @@ STATE_FILE = AGENT_DIR / "agent_state.json"
 
 if not AGENT_API_KEY:
     raise RuntimeError(
-        "AGENT_API_KEY is missing. Create agent/.env using agent/.env.example."
+        "AGENT_API_KEY is missing. Set the per-device key in agent/.env."
     )
+
+api_url = urlparse(API_BASE_URL)
+if api_url.scheme not in {"http", "https"} or not api_url.hostname:
+    raise RuntimeError("API_BASE_URL must be an HTTP or HTTPS URL.")
+
+if api_url.scheme == "http" and api_url.hostname not in {
+    "localhost",
+    "127.0.0.1",
+    "::1",
+}:
+    raise RuntimeError("API_BASE_URL must use HTTPS except for localhost.")

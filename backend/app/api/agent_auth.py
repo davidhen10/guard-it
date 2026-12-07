@@ -1,29 +1,36 @@
-import os
-import secrets
-
-from fastapi import Header, HTTPException, status
-from dotenv import load_dotenv
+import hashlib
 from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import Depends, Header, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models.device import Device
 
 env_path = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(env_path)
 
-AGENT_API_KEY = os.getenv("AGENT_API_KEY")
+
+def hash_agent_key(agent_key: str) -> str:
+    return hashlib.sha256(agent_key.encode("utf-8")).hexdigest()
 
 
 def verify_agent_key(
-    x_agent_key: str = Header(...)
-):
-    if not AGENT_API_KEY:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Agent authentication is not configured"
-        )
+    x_agent_key: str = Header(...),
+    db: Session = Depends(get_db),
+) -> Device:
+    key_hash = hash_agent_key(x_agent_key)
+    device = (
+        db.query(Device)
+        .filter(Device.agent_key_hash == key_hash)
+        .first()
+    )
 
-    if not secrets.compare_digest(x_agent_key, AGENT_API_KEY):
+    if not device:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid agent API key"
+            detail="Invalid device credentials",
         )
 
-    return True
+    return device

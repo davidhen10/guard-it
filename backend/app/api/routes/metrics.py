@@ -23,17 +23,18 @@ router = APIRouter(
 def submit_metrics(
     metric_data: DeviceMetricCreate,
     db: Session = Depends(get_db),
-    agent_authenticated: bool = Depends(verify_agent_key)
+    agent_device: Device = Depends(verify_agent_key),
 ):
-    device = db.get(Device, metric_data.device_id)
-
-    if not device:
-        raise HTTPException(status_code=404, detail="Device not found")
+    if metric_data.device_id != agent_device.id:
+        raise HTTPException(
+            status_code=403,
+            detail="Device credentials cannot submit metrics for another device",
+        )
 
     metric = DeviceMetric(**metric_data.model_dump())
 
-    device.status = "online"
-    device.last_seen = datetime.now(timezone.utc)
+    agent_device.status = "online"
+    agent_device.last_seen = datetime.now(timezone.utc)
 
     db.add(metric)
     db.commit()
